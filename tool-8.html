@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>課文對話亮點與備課匯出器</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Noto Sans TC", "PingFang TC", sans-serif;
+      max-width: 880px;
+      margin: 36px auto;
+      padding: 0 16px;
+      background: #f6f4ef;
+      color: #1f2421;
+      line-height: 1.6;
+    }
+    .panel {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    a.back { display: inline-block; margin-bottom: 12px; color: #1d5c4e; text-decoration: none; }
+    textarea {
+      width: 100%;
+      min-height: 200px;
+      padding: 12px;
+      border: 1px solid #c9c5bc;
+      border-radius: 8px;
+      font-size: 0.98rem;
+      font-family: inherit;
+      background: #faf9f6;
+    }
+    button {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      background: #1d5c4e;
+      color: #fff;
+      cursor: pointer;
+      margin-top: 12px;
+      margin-right: 8px;
+    }
+  </style>
+</head>
+<body>
+  <a class="back" href="./index.html">← 回整合首頁</a>
+  <h1>課文對話亮點與備課匯出器（第二冊 第十五課）</h1>
+
+  <div class="panel">
+    <p><strong>情境：</strong>祝你新年快樂（除夕圍爐、說不完、睡得著／睡著、壓歲錢與吉祥話）</p>
+    <textarea id="notes" readonly>【第二冊 第十五課：祝你新年快樂】備課重點
+1. 核心生詞（13）：年夜飯、打擾、過年、圍爐、除夕、開開心心、半夜、說不完、睡著、壓歲錢、恭喜發財、吉祥話、年紀
+2. 語法焦點：越……越……；可能補語（說不完／睡得著／拿得到）；結果補語（睡著）
+3. 文化亮點：圍爐、先說吉祥話／恭喜發財再拿紅包、年紀相仿也可收祝福</textarea>
+    <button type="button" onclick="downloadNotes()">下載備課重點 (.txt)</button>
+    <span id="msg"></span>
+  </div>
+
+  <script>
+    function downloadNotes() {
+      const text = document.getElementById("notes").value;
+      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "lesson15_prep_notes.txt";
+      a.click();
+      URL.revokeObjectURL(url);
+      document.getElementById("msg").textContent = "已開始下載";
+    }
+  </script>
+</body>
+</html>

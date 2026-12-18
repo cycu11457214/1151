@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>語法點簡報製作提示詞生成器</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Noto Sans TC", "PingFang TC", sans-serif;
+      max-width: 820px;
+      margin: 36px auto;
+      padding: 0 16px;
+      background: #f6f4ef;
+      color: #1f2421;
+      line-height: 1.6;
+    }
+    .panel {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    label { display: block; font-weight: 600; margin-top: 12px; margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #c9c5bc;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-family: inherit;
+    }
+    textarea { min-height: 220px; background: #faf9f6; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .btns { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+    button {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      background: #1d5c4e;
+      color: #fff;
+      font-size: 0.98rem;
+      cursor: pointer;
+    }
+    button.secondary { background: #5c6660; }
+    a.back { display: inline-block; margin-bottom: 12px; color: #1d5c4e; text-decoration: none; }
+    .msg { color: #1d5c4e; font-size: 0.92rem; margin-left: 6px; }
+  </style>
+</head>
+<body>
+  <a class="back" href="./index.html">← 回整合首頁</a>
+  <h1>語法點簡報製作提示詞生成器</h1>
+
+  <div class="panel">
+    <div class="row">
+      <div>
+        <label for="pattern">語法格式／句型</label>
+        <input id="pattern" value="越……越……；可能補語（說不完／睡得著／拿得到）；結果補語（睡著）" />
+      </div>
+      <div>
+        <label for="level">學習者程度</label>
+        <select id="level">
+          <option value="初級（A1-A2）" selected>初級（A1-A2）</option>
+          <option value="中級（B1）">中級（B1）</option>
+          <option value="中高級（B2）">中高級（B2）</option>
+        </select>
+      </div>
+    </div>
+
+    <label for="examples">正確例句（可換行輸入多句）</label>
+    <input id="examples" value="人越多越有過年的氣氛。／家人見面有說不完的話。／等著拿壓歲錢，怎麼睡得著？／說吉祥話才拿得到壓歲錢。／聊到半夜，累得睡著了。" />
+
+    <label for="errors">常見偏誤提醒（選填）</label>
+    <input id="errors" value="避免誤用「很越……很越……」；區分「睡得著／睡不到（能力／可能）」與「睡著了（結果）」" />
+
+    <label for="activity">課堂互動活動（選填）</label>
+    <input id="activity" value="除夕圍爐情境造句接龍與 A/B 資訊差問答" />
+
+    <div class="btns">
+      <button type="button" onclick="generatePrompt()">產生提示詞</button>
+      <button type="button" class="secondary" onclick="copyPrompt()">一鍵複製</button>
+      <span id="status" class="msg"></span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <label for="output">產出的語法簡報提示詞（可直接貼給 AI 簡報工具）</label>
+    <textarea id="output" readonly></textarea>
+  </div>
+
+  <script>
+    function generatePrompt() {
+      const pattern = document.getElementById("pattern").value.trim() || "（未填寫）";
+      const level = document.getElementById("level").value;
+      const examples = document.getElementById("examples").value.trim() || "（未填寫）";
+      const errors = document.getElementById("errors").value.trim();
+      const activity = document.getElementById("activity").value.trim() || "替換練習與情境問答";
+
+      const text = [
+        `請為華語教學製作一份「語法點教學簡報大綱與逐頁文案」。`,
+        `- 目標學習者程度：${level}`,
+        `- 核心語法句型：${pattern}`,
+        `- 參考正確例句：${examples}`,
+        `- 建議投影片結構：`,
+        `  1. 情境導入（用圖片或短對話引出語法意義）`,
+        `  2. 句型結構拆解（色塊標示關鍵詞與詞序）`,
+        `  3. 例句示範與語氣說明（提供自然生活情境）`,
+        `  4. 偏誤對比與提醒：${errors || "列出學習者最常見的 1～2 個錯誤句並修正"}`,
+        `  5. 課堂練習活動：${activity}`,
+        `- 視覺要求：版面清爽、重點色塊區分結構，每頁字數精簡以利課堂投影。`
+      ].join("\n");
+
+      document.getElementById("output").value = text;
+      document.getElementById("status").textContent = "已更新提示詞";
+    }
+
+    function copyPrompt() {
+      const el = document.getElementById("output");
+      if (!el.value) generatePrompt();
+      navigator.clipboard.writeText(el.value).then(() => {
+        document.getElementById("status").textContent = "已複製到剪貼簿！";
+      });
+    }
+
+    generatePrompt();
+  </script>
+</body>
+</html>

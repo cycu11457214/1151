@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>口語任務評量檢核表</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Noto Sans TC", "PingFang TC", sans-serif;
+      max-width: 860px;
+      margin: 36px auto;
+      padding: 0 16px;
+      background: #f6f4ef;
+      color: #1f2421;
+      line-height: 1.6;
+    }
+    .panel {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    a.back { display: inline-block; margin-bottom: 12px; color: #1d5c4e; text-decoration: none; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { border: 1px solid #ccc; padding: 10px; text-align: left; }
+    th { background: #f2efe8; }
+    .score-box { font-size: 1.1rem; font-weight: 700; color: #1d5c4e; margin-top: 14px; }
+    button {
+      padding: 9px 14px;
+      border: none;
+      border-radius: 8px;
+      background: #1d5c4e;
+      color: #fff;
+      cursor: pointer;
+      margin-right: 8px;
+      margin-top: 12px;
+    }
+    button.secondary { background: #5c6660; }
+    @media print {
+      .no-print, a.back { display: none; }
+      body { background: #fff; }
+    }
+  </style>
+</head>
+<body>
+  <a class="back" href="./index.html">← 回整合首頁</a>
+  <h1>口語任務評量檢核表（第二冊 第十五課）</h1>
+
+  <div class="panel">
+    <p><strong>任務情境：</strong>分組扮演除夕圍爐與拿壓歲錢對話（融入「年夜飯、圍爐、除夕、半夜、吉祥話、年紀」與語法點）。</p>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:60px;">達成</th>
+          <th>評量指標</th>
+          <th>觀察重點</th>
+        </tr>
+      </thead>
+      <tbody id="criteriaBody"></tbody>
+    </table>
+    <div class="score-box" id="scoreText">目前達成：0 / 6 項</div>
+    <div class="no-print">
+      <button type="button" onclick="resetChecks()">清空勾選</button>
+      <button type="button" class="secondary" onclick="window.print()">列印／存成 PDF</button>
+    </div>
+  </div>
+
+  <script>
+    const items = [
+      ["生詞運用（除夕／圍爐／年夜飯）", "能正確說出圍爐時間與除夕吃年夜飯的語境。"],
+      ["紅包文化詞彙（壓歲錢／恭喜發財／吉祥話）", "能自然表達說吉祥話或祝福語後拿紅包的互動。"],
+      ["句型：越……越……", "能說出「人越多越熱鬧」等合理對比，無「很越」偏誤。"],
+      ["可能補語（說不完／睡得著／拿得到）", "能正確使用肯定／否定與反問（如「怎麼睡得著？」）。"],
+      ["結果補語（睡著）", "能區分「聊到半夜睡著了」與能力／可能表達。"],
+      ["互動與資訊差補齊", "在 A/B 問答中能聽懂夥伴缺漏並清楚回應。"]
+    ];
+
+    const tbody = document.getElementById("criteriaBody");
+    tbody.innerHTML = items.map(([title, desc], idx) => `
+      <tr>
+        <td style="text-align:center;"><input type="checkbox" class="chk" data-idx="${idx}" onchange="updateScore()" /></td>
+        <td><strong>${title}</strong></td>
+        <td>${desc}</td>
+      </tr>
+    `).join("");
+
+    function updateScore() {
+      const checks = [...document.querySelectorAll(".chk")];
+      const done = checks.filter(c => c.checked).length;
+      document.getElementById("scoreText").textContent = `目前達成：${done} / ${checks.length} 項`;
+    }
+
+    function resetChecks() {
+      document.querySelectorAll(".chk").forEach(c => { c.checked = false; });
+      updateScore();
+    }
+  </script>
+</body>
+</html>

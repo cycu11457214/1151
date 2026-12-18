@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Information Gap 工作單生成器</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Noto Sans TC", "PingFang TC", sans-serif;
+      max-width: 960px;
+      margin: 36px auto;
+      padding: 0 16px;
+      background: #f6f4ef;
+      color: #1f2421;
+      line-height: 1.6;
+    }
+    .panel {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    label { display: block; font-weight: 600; margin-top: 10px; margin-bottom: 4px; }
+    input, textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #c9c5bc;
+      border-radius: 8px;
+      font-size: 0.98rem;
+      font-family: inherit;
+    }
+    textarea { min-height: 96px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .btns { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+    button {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      background: #1d5c4e;
+      color: #fff;
+      font-size: 0.98rem;
+      cursor: pointer;
+    }
+    button.secondary { background: #5c6660; }
+    a.back { display: inline-block; margin-bottom: 12px; color: #1d5c4e; text-decoration: none; }
+    .sheet-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .card {
+      background: #fffdf9;
+      border: 2px solid #1d5c4e;
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .card h2 { margin: 0 0 8px; font-size: 1.15rem; color: #1d5c4e; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    th, td { border: 1px solid #bbb; padding: 7px 8px; text-align: left; font-size: 0.92rem; }
+    th { background: #f2efe8; }
+    .blank { color: #8c5a18; font-weight: 600; }
+    @media print {
+      .no-print, a.back { display: none; }
+      body { background: #fff; margin: 0; }
+      .sheet-grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <a class="back" href="./index.html">← 回整合首頁</a>
+  <h1>Information Gap 工作單生成器</h1>
+
+  <div class="panel no-print">
+    <label for="lessonTitle">課程主題</label>
+    <input id="lessonTitle" value="第二冊 第十五課：祝你新年快樂（除夕圍爐與壓歲錢）" />
+
+    <div class="row">
+      <div>
+        <label for="aInfo">學生 A 已知資訊（每行：項目｜內容）</label>
+        <textarea id="aInfo">圍爐時間｜除夕夜全家一起吃年夜飯
+聊天情況｜家人見面有說不完的話
+小孩作息｜等著拿壓歲錢，怎麼睡得著？
+拿紅包條件｜先說「恭喜發財」或吉祥話</textarea>
+      </div>
+      <div>
+        <label for="bInfo">學生 B 已知資訊（每行：項目｜內容）</label>
+        <textarea id="bInfo">氣氛特色｜人越多越有過年的氣氛
+念書狀況｜女兒在國外念書，沒辦法回來
+熬夜原因｜開開心心聊到半夜，累了就睡著
+給紅包對象｜像孩子一樣，年紀差不多也能拿</textarea>
+      </div>
+    </div>
+
+    <label for="grammarTasks">語法口語任務提示（每行一題）</label>
+    <textarea id="grammarTasks">用「越……越……」說出過年氣氛或聊天感受。
+用「說不完」造句，說明離家久的人見面會怎麼樣。
+用「睡得著／睡著」回答：除夕夜小孩為什麼不想睡？</textarea>
+
+    <div class="btns">
+      <button type="button" onclick="buildSheet()">更新 A/B 工作單</button>
+      <button type="button" class="secondary" onclick="window.print()">列印／存成 PDF</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2 id="outTitle" style="margin-top:0;">第二冊 第十五課：祝你新年快樂（除夕圍爐與壓歲錢）</h2>
+    <div class="sheet-grid">
+      <div class="card">
+        <h2>學生 A 版（向 B 提問補齊）</h2>
+        <div id="sheetA"></div>
+      </div>
+      <div class="card">
+        <h2>學生 B 版（向 A 提問補齊）</h2>
+        <div id="sheetB"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:16px;">
+      <h2>雙人語法挑戰區（使用：越……越……、說不完、睡得著、拿得到、睡著）</h2>
+      <ol id="taskList"></ol>
+    </div>
+  </div>
+
+  <script>
+    function parseLines(text) {
+      return text.split(/\n+/).map(line => {
+        const [k, v] = line.split(/[|｜]/);
+        return { key: (k || "").trim(), val: (v || "").trim() };
+      }).filter(item => item.key);
+    }
+
+    function buildTable(ownList, otherList) {
+      const rows = ownList.map((item, i) => {
+        const other = otherList[i];
+        return `
+          <tr>
+            <td>${item.key}</td>
+            <td>${item.val}</td>
+            <td class="blank">${other ? "（問夥伴：" + other.key + "）" : "—"}</td>
+          </tr>
+        `;
+      }).join("");
+      return `<table><thead><tr><th>項目</th><th>你的資訊</th><th>需向夥伴詢問</th></tr></thead><tbody>${rows}</tbody></table>`;
+    }
+
+    function buildSheet() {
+      document.getElementById("outTitle").textContent =
+        document.getElementById("lessonTitle").value.trim() || "Information Gap 工作單";
+
+      const aList = parseLines(document.getElementById("aInfo").value);
+      const bList = parseLines(document.getElementById("bInfo").value);
+
+      document.getElementById("sheetA").innerHTML = buildTable(aList, bList);
+      document.getElementById("sheetB").innerHTML = buildTable(bList, aList);
+
+      const tasks = document.getElementById("grammarTasks").value
+        .split(/\n+/).map(t => t.trim()).filter(Boolean);
+      document.getElementById("taskList").innerHTML = tasks.map(t => `<li>${t}</li>`).join("");
+    }
+
+    buildSheet();
+  </script>
+</body>
+</html>

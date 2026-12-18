@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>教材比對資料庫／等級比對連結</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Noto Sans TC", "PingFang TC", sans-serif;
+      max-width: 900px;
+      margin: 36px auto;
+      padding: 0 16px;
+      background: #f6f4ef;
+      color: #1f2421;
+      line-height: 1.6;
+    }
+    .panel {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    label { display: block; font-weight: 600; margin-top: 10px; margin-bottom: 4px; }
+    textarea {
+      width: 100%;
+      min-height: 100px;
+      padding: 10px;
+      border: 1px solid #c9c5bc;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-family: inherit;
+    }
+    .btns { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+    button, a.link-btn {
+      padding: 9px 14px;
+      border: none;
+      border-radius: 8px;
+      background: #1d5c4e;
+      color: #fff;
+      font-size: 0.95rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+    button.secondary { background: #5c6660; }
+    a.back { display: inline-block; margin-bottom: 12px; color: #1d5c4e; text-decoration: none; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { border: 1px solid #ddd; padding: 9px 10px; text-align: left; }
+    th { background: #f2efe8; }
+    .note { color: #5c6660; font-size: 0.9rem; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <a class="back" href="./index.html">← 回整合首頁</a>
+  <h1>教材比對資料庫／等級比對連結</h1>
+
+  <div class="panel">
+    <p><strong>目前比對課文：</strong>第二冊 第十五課：祝你新年快樂（含 13 個生詞與語法點：越……越……、可能補語：說不完／睡得著／拿得到、結果補語：睡著）</p>
+
+    <label for="wordsInput">生詞清單（可用逗號、頓號、斜線或換行分隔）</label>
+    <textarea id="wordsInput">年夜飯, 打擾, 過年, 圍爐, 除夕, 開開心心, 半夜, 說不完, 睡著, 壓歲錢, 恭喜發財, 吉祥話, 年紀</textarea>
+
+    <div class="btns">
+      <button type="button" onclick="renderTable()">建立比對表</button>
+      <a class="link-btn" href="https://twblg.dict.edu.tw/" target="_blank" rel="noopener">臺語／詞庫參考</a>
+      <a class="link-btn" href="https://dict.revised.moe.edu.tw/" target="_blank" rel="noopener">教育部重編國語辭典</a>
+      <a class="link-btn" href="https://tocfl.edu.tw/" target="_blank" rel="noopener">華語文能力測驗（TOCFL）官網</a>
+      <a class="link-btn" href="https://www.naer.edu.tw/" target="_blank" rel="noopener">國家教育研究院</a>
+    </div>
+    <p class="note">提示：因外部等級資料庫查詢頁不一定支援直接嵌入或自動抓詞，表格提供每個詞的快速查詢連結與備課等級標註欄。</p>
+  </div>
+
+  <div class="panel">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>生詞／語法點</th>
+          <th>字數</th>
+          <th>備課等級備註（可手動記）</th>
+          <th>快速查詢</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <script>
+    const grammarDefault = [
+      "【語法】越……越……",
+      "【可能補語】說不完／睡得著／拿得到",
+      "【結果補語】睡著"
+    ];
+
+    function renderTable() {
+      const raw = document.getElementById("wordsInput").value;
+      const words = raw
+        .split(/[,，、/\n\r]+/)
+        .map(w => w.trim())
+        .filter(Boolean);
+
+      const allItems = [...words, ...grammarDefault];
+      const tbody = document.getElementById("tbody");
+      tbody.innerHTML = allItems.map((item, idx) => {
+        const clean = item.replace(/^【.*?】/, "");
+        const moeUrl = `https://dict.revised.moe.edu.tw/search.jsp?md=0&word=${encodeURIComponent(clean)}`;
+        return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td><strong>${item}</strong></td>
+            <td>${clean.length}</td>
+            <td contenteditable="true">待填入（例：B2 課文／初級延伸）</td>
+            <td><a href="${moeUrl}" target="_blank" rel="noopener">查辭典</a></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    renderTable();
+  </script>
+</body>
+</html>

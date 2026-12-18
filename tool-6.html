@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>課堂例句與偏誤診斷卡</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Noto Sans TC", "PingFang TC", sans-serif;
+      max-width: 880px;
+      margin: 36px auto;
+      padding: 0 16px;
+      background: #f6f4ef;
+      color: #1f2421;
+      line-height: 1.6;
+    }
+    .panel {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    label { display: block; font-weight: 600; margin-top: 10px; margin-bottom: 4px; }
+    select, button {
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.98rem;
+      font-family: inherit;
+    }
+    select { width: 100%; border: 1px solid #c9c5bc; background: #fff; }
+    button { border: none; background: #1d5c4e; color: #fff; cursor: pointer; margin-top: 12px; }
+    a.back { display: inline-block; margin-bottom: 12px; color: #1d5c4e; text-decoration: none; }
+    .card {
+      background: #fffdf9;
+      border: 2px solid #1d5c4e;
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .bad { color: #9b2c2c; font-weight: 600; }
+    .good { color: #1d5c4e; font-weight: 600; }
+    ul { margin: 8px 0 0; padding-left: 20px; }
+  </style>
+</head>
+<body>
+  <a class="back" href="./index.html">← 回整合首頁</a>
+  <h1>課堂例句與偏誤診斷卡（第二冊 第十五課）</h1>
+
+  <div class="panel">
+    <label for="topicSelect">選擇語法點或生詞焦點</label>
+    <select id="topicSelect" onchange="renderCard()">
+      <option value="越……越……">越……越……（圍爐氣氛）</option>
+      <option value="可能補語">可能補語：說不完／睡得著／拿得到</option>
+      <option value="結果補語">結果補語：睡著（半夜熬夜）</option>
+      <option value="紅包文化詞">壓歲錢／恭喜發財／吉祥話</option>
+    </select>
+    <button type="button" onclick="nextCard()">換下一組診斷卡</button>
+  </div>
+
+  <div class="panel card" id="cardBox"></div>
+
+  <script>
+    const cards = {
+      "越……越……": {
+        title: "語法點：越……越……",
+        good: "過年人越多越有過年的氣氛。",
+        bad: "過年人很越多越有過年的氣氛。",
+        tip: "「越」前面不能加「很」等程度副詞；課文對應：陳先生說人多熱鬧。",
+        drills: [
+          "除夕夜圍爐，菜＿＿＿＿，大家＿＿＿＿開心。",
+          "離家越遠，過年回家的心情＿＿＿＿。"
+        ]
+      },
+      "可能補語": {
+        title: "可能補語：說不完／睡得著／拿得到",
+        good: "等著拿壓歲錢，怎麼睡得著？／說吉祥話才拿得到壓歲錢。",
+        bad: "等著拿壓歲錢，不睡得著。／說不完的話很多。",
+        tip: "否定通常用「不／沒」或「……不……」，不是「不＋V得＋補語」；「說不完」可作定語修飾「話」。",
+        drills: [
+          "每年過年見面，我們都有＿＿＿＿的話。",
+          "先說吉祥話，你一定＿＿＿＿壓歲錢。"
+        ]
+      },
+      "結果補語": {
+        title: "結果補語：睡著",
+        good: "小孩聊到半夜，累得睡著了。",
+        bad: "小孩聊到半夜，睡著得很快。",
+        tip: "「睡著」強調進入睡眠的結果；若問能不能入睡，用「睡得著／睡不著」。",
+        drills: [
+          "吃完年夜飯，弟弟在沙發上＿＿＿＿了。",
+          "今天喝太多茶，晚上可能＿＿＿＿。"
+        ]
+      },
+      "紅包文化詞": {
+        title: "生詞搭配：壓歲錢／恭喜發財／吉祥話",
+        good: "拿紅包以前，得先跟長輩說吉祥話或「恭喜發財」。",
+        bad: "拿壓歲錢以前，先打擾吉祥話。",
+        tip: "區分「除夕／圍爐／年夜飯」時間與動作，「年紀」指年齡大小。",
+        drills: [
+          "除夕吃＿＿＿＿時，全家人一起＿＿＿＿。",
+          "雖然你們年紀不小了，還是可以拿＿＿＿＿。"
+        ]
+      }
+    };
+
+    const keys = Object.keys(cards);
+
+    function renderCard() {
+      const key = document.getElementById("topicSelect").value;
+      const d = cards[key];
+      document.getElementById("cardBox").innerHTML = `
+        <h2 style="margin-top:0;">${d.title}</h2>
+        <p><span class="good">✓ 正確例句：</span>${d.good}</p>
+        <p><span class="bad">✕ 常見偏誤：</span>${d.bad}</p>
+        <p><strong>診斷提醒：</strong>${d.tip}</p>
+        <strong>課堂替換練習：</strong>
+        <ul>${d.drills.map(x => `<li>${x}</li>`).join("")}</ul>
+      `;
+    }
+
+    function nextCard() {
+      const sel = document.getElementById("topicSelect");
+      const i = (keys.indexOf(sel.value) + 1) % keys.length;
+      sel.value = keys[i];
+      renderCard();
+    }
+
+    renderCard();
+  </script>
+</body>
+</html>

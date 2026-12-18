@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>生詞示意表徵圖／影片生成器</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Noto Sans TC", "PingFang TC", sans-serif;
+      max-width: 860px;
+      margin: 36px auto;
+      padding: 0 16px;
+      background: #f6f4ef;
+      color: #1f2421;
+      line-height: 1.6;
+    }
+    .panel {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    label { display: block; font-weight: 600; margin-top: 12px; margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #c9c5bc;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-family: inherit;
+    }
+    textarea { min-height: 170px; background: #faf9f6; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .btns { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+    button {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      background: #1d5c4e;
+      color: #fff;
+      font-size: 0.98rem;
+      cursor: pointer;
+    }
+    button.secondary { background: #5c6660; }
+    a.back { display: inline-block; margin-bottom: 12px; color: #1d5c4e; text-decoration: none; }
+    .msg { color: #1d5c4e; font-size: 0.92rem; margin-left: 6px; }
+    .preview-card {
+      border: 2px solid #1d5c4e;
+      border-radius: 14px;
+      padding: 24px;
+      background: #fffdf9;
+      text-align: center;
+    }
+    .word-big { font-size: 2.3rem; font-weight: 700; margin: 4px 0; }
+    .meta { color: #5c6660; font-size: 0.95rem; }
+    .shots { text-align: left; margin-top: 14px; padding-left: 20px; }
+    @media print {
+      .panel:first-of-type, .btns, a.back, h1 { display: none; }
+      body { background: #fff; margin: 0; }
+    }
+  </style>
+</head>
+<body>
+  <a class="back" href="./index.html">← 回整合首頁</a>
+  <h1>生詞示意表徵圖／影片生成器</h1>
+
+  <div class="panel">
+    <div class="row">
+      <div>
+        <label for="word">目標生詞（第二冊第十五課）</label>
+        <input id="word" value="圍爐" />
+      </div>
+      <div>
+        <label for="reading">注音／拼音</label>
+        <input id="reading" value="ㄨㄟˊ ㄌㄨˊ / wéi lú" />
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label for="mode">輸出形式</label>
+        <select id="mode">
+          <option value="示意圖（靜態字卡）" selected>示意圖（靜態字卡）</option>
+          <option value="短影音（3 鏡分鏡）">短影音（3 鏡分鏡）</option>
+        </select>
+      </div>
+      <div>
+        <label for="style">視覺風格</label>
+        <select id="style">
+          <option value="溫暖日系插畫" selected>溫暖日系插畫</option>
+          <option value="扁平向量教學圖">扁平向量教學圖</option>
+          <option value="真實生活攝影感">真實生活攝影感</option>
+        </select>
+      </div>
+    </div>
+
+    <label for="scene">生活情境描述</label>
+    <input id="scene" value="第二冊第十五課「祝你新年快樂」：除夕夜全家圍坐吃年夜飯，桌上熱氣騰騰，長輩準備壓歲錢與吉祥話" />
+
+    <div class="btns">
+      <button type="button" onclick="buildVisual()">產生表徵提示詞與預覽</button>
+      <button type="button" class="secondary" onclick="copyPrompt()">一鍵複製提示詞</button>
+      <button type="button" class="secondary" onclick="window.print()">列印／存成 PDF</button>
+      <span id="status" class="msg"></span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="preview-card">
+      <div class="meta" id="pMode">示意圖（靜態字卡）</div>
+      <div class="word-big" id="pWord">圍爐</div>
+      <div class="meta" id="pReading">ㄨㄟˊ ㄌㄨˊ / wéi lú</div>
+      <ol class="shots" id="pShots"></ol>
+    </div>
+
+    <label for="promptOut">圖像／影片生成提示詞（可貼給 AI 生圖或生影工具）</label>
+    <textarea id="promptOut" readonly></textarea>
+  </div>
+
+  <script>
+    function buildVisual() {
+      const word = document.getElementById("word").value.trim() || "生詞";
+      const reading = document.getElementById("reading").value.trim();
+      const mode = document.getElementById("mode").value;
+      const style = document.getElementById("style").value;
+      const scene = document.getElementById("scene").value.trim() || "日常教學情境";
+
+      document.getElementById("pMode").textContent = `${mode} · ${style}`;
+      document.getElementById("pWord").textContent = word;
+      document.getElementById("pReading").textContent = reading || "（未填注音/拼音）";
+
+      const shots = [
+        `鏡 1（建立語境）：呈現「${scene}」的遠景畫面，突顯人物關係與空間氛圍。`,
+        `鏡 2（聚焦詞義）：拉近到代表「${word}」的關鍵動作或物品，減少背景干擾。`,
+        `鏡 3（記憶錨點）：搭配簡潔視覺符號與留白，方便學生一眼聯想「${word}」。`
+      ];
+
+      const ol = document.getElementById("pShots");
+      ol.innerHTML = shots.map(s => `<li>${s}</li>`).join("");
+
+      const prompt = mode.startsWith("短影音")
+        ? `請生成 15 秒華語教學短影音分鏡與提示詞，核心詞彙「${word}」(${reading})，風格：${style}。${shots.join(" ")}`
+        : `請生成一張華語生詞示意圖，核心詞彙「${word}」(${reading})，風格：${style}。畫面內容：${scene}，構圖置中、留白充足、不要在圖中放過多文字。`;
+
+      document.getElementById("promptOut").value = prompt;
+      document.getElementById("status").textContent = "已更新預覽與提示詞";
+    }
+
+    function copyPrompt() {
+      const el = document.getElementById("promptOut");
+      navigator.clipboard.writeText(el.value).then(() => {
+        document.getElementById("status").textContent = "已複製提示詞！";
+      });
+    }
+
+    buildVisual();
+  </script>
+</body>
+</html>

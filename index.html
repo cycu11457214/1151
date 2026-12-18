@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>生詞簡報製作提示詞生成器</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Noto Sans TC", "PingFang TC", sans-serif;
+      max-width: 820px;
+      margin: 36px auto;
+      padding: 0 16px;
+      background: #f6f4ef;
+      color: #1f2421;
+      line-height: 1.6;
+    }
+    .panel {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    label { display: block; font-weight: 600; margin-top: 12px; margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #c9c5bc;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-family: inherit;
+    }
+    textarea { min-height: 220px; background: #faf9f6; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .btns { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+    button {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      background: #1d5c4e;
+      color: #fff;
+      font-size: 0.98rem;
+      cursor: pointer;
+    }
+    button.secondary { background: #5c6660; }
+    a.back { display: inline-block; margin-bottom: 12px; color: #1d5c4e; text-decoration: none; }
+    .msg { color: #1d5c4e; font-size: 0.92rem; margin-left: 6px; }
+  </style>
+</head>
+<body>
+  <a class="back" href="./index.html">← 回整合首頁</a>
+  <h1>生詞簡報製作提示詞生成器</h1>
+
+  <div class="panel">
+    <div class="row">
+      <div>
+        <label for="vocab">生詞（可輸入多個，用逗號或換行分開）</label>
+        <input id="vocab" value="年夜飯, 打擾, 過年, 圍爐, 除夕, 開開心心, 半夜, 說不完, 睡著, 壓歲錢, 恭喜發財, 吉祥話, 年紀" />
+      </div>
+      <div>
+        <label for="level">學習者程度</label>
+        <select id="level">
+          <option value="初級（A1-A2）" selected>初級（A1-A2）</option>
+          <option value="中級（B1）">中級（B1）</option>
+          <option value="中高級（B2）">中高級（B2）</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label for="topic">課文／情境主題</label>
+        <input id="topic" value="第二冊 第十五課：祝你新年快樂（除夕圍爐與壓歲錢）" />
+      </div>
+      <div>
+        <label for="slides">每詞投影片數</label>
+        <select id="slides">
+          <option value="2">2 張</option>
+          <option value="3" selected>3 張</option>
+          <option value="4">4 張</option>
+        </select>
+      </div>
+    </div>
+
+    <label for="notes">補充教學要求（選填）</label>
+    <input id="notes" value="加入正體字、注音與拼音；帶出臺灣除夕圍爐與說吉祥話拿紅包文化" />
+
+    <div class="btns">
+      <button type="button" onclick="generatePrompt()">產生提示詞</button>
+      <button type="button" class="secondary" onclick="copyPrompt()">一鍵複製</button>
+      <span id="status" class="msg"></span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <label for="output">產出的簡報提示詞（可直接貼給 AI 簡報工具）</label>
+    <textarea id="output" readonly></textarea>
+  </div>
+
+  <script>
+    function generatePrompt() {
+      const vocab = document.getElementById("vocab").value.trim() || "（未填寫）";
+      const level = document.getElementById("level").value;
+      const topic = document.getElementById("topic").value.trim() || "一般華語會話";
+      const slides = document.getElementById("slides").value;
+      const notes = document.getElementById("notes").value.trim();
+
+      const text = [
+        `請為華語教學製作一份「生詞教學簡報大綱與逐頁文案」。`,
+        `- 目標學習者程度：${level}`,
+        `- 課程／情境主題：${topic}`, `- 核心生詞清單：${vocab}`,
+        `- 規劃方式：每個生詞約 ${slides} 張投影片，包含詞彙卡（正體字、注音/拼音、詞性）、生活例句、常見搭配詞與互動問答。`, `- 視覺建議：每頁附上簡潔的插畫或情境照片提示詞，文字精簡、字級清楚。`, notes ? `- 額外要求：${notes}` : `- 額外要求：無`
+      ].join("\n");
+
+      document.getElementById("output").value = text;
+      document.getElementById("status").textContent = "已更新提示詞";
+    }
+
+    function copyPrompt() {
+      const el = document.getElementById("output");
+      if (!el.value) generatePrompt();
+      navigator.clipboard.writeText(el.value).then(() => {
+        document.getElementById("status").textContent = "已複製到剪貼簿！";
+      });
+    }
+
+    generatePrompt();
+  </script>
+</body>
+</html>
